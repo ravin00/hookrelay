@@ -1,0 +1,17 @@
+# secrets — never commit real env
+.env
+*.env
+!.env.example
+
+# build output
+/bin/
+/dist/
+
+# go test / profiling artifacts
+*.out
+*.test
+
+# editor / OS
+.DS_Store
+.idea/
+.vscode/
