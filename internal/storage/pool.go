@@ -1,3 +1,4 @@
+// Package storage owns the Postgres pool and the test-side migration helper.
 package storage
 
 import (
@@ -12,7 +13,6 @@ import (
 //   - pgxpool.New(ctx, dsn); wrap the error.
 //   - pool.Ping(ctx); on failure, pool.Close() THEN return the wrapped error
 //     (never leak a pool). Both calls must honour ctx cancellation.
-
-func NewPool(ctx context.Context, dsn string)
-(*pgxpool.Pool, error)
-panic( " PR-02 open pool, ping with ctx, close on failure")
+func NewPool(ctx context.Context, dsn string) (*pgxpool.Pool, error) {
+	panic("TODO(PR-02): open pool, ping with ctx, close on failure")
+}
