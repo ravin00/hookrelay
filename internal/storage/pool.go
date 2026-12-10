@@ -3,16 +3,22 @@ package storage
 
 import (
 	"context"
+	"fmt"
 
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
-// NewPool opens a pgx pool for dsn and verifies connectivity.
-//
-// Contract (PR-02 — you implement):
-//   - pgxpool.New(ctx, dsn); wrap the error.
-//   - pool.Ping(ctx); on failure, pool.Close() THEN return the wrapped error
-//     (never leak a pool). Both calls must honour ctx cancellation.
+// NewPool opens a pgx pool for dsn and verifies connectivity. It honours ctx:
+// a cancelled or timed-out ctx aborts both the open and the ping. On any failure
+// the pool is closed before returning, so the caller never leaks connections.
 func NewPool(ctx context.Context, dsn string) (*pgxpool.Pool, error) {
-	panic("TODO(PR-02): open pool, ping with ctx, close on failure")
+	pool, err := pgxpool.New(ctx, dsn)
+	if err != nil {
+		return nil, fmt.Errorf("storage: new pool: %w", err)
+	}
+	if err := pool.Ping(ctx); err != nil {
+		pool.Close()
+		return nil, fmt.Errorf("storage: ping: %w", err)
+	}
+	return pool, nil
 }
